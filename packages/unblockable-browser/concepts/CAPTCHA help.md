@@ -4,7 +4,7 @@ description: What the unblockable browser does at a CAPTCHA or human check, and 
 parents:
   - Unblockable browser
 ---
-Nothing in this package solves or works around a CAPTCHA or a "verify you are human" page. A declared workflow's wait for the page's text times out and the run says so; the `explore` agent stops, puts the page's address in `blocked` and answers with what it has.
+Nothing in this package solves or works around a CAPTCHA or a "verify you are human" page. A declared workflow's wait for the page's text times out and the run says so; the `explore` and `walkthrough` agents stop, put the page's address in `blocked` and answer with what they have.
 
 The container has no screen view yet, so a person cannot answer a check inside it. Two things help:
 

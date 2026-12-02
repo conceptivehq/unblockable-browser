@@ -2,7 +2,7 @@
 
 A Strut package for the unblockable browser: a visible Chromium in one container that Strut drives through Browser MCP and its extension, in place of a Playwright server. Sites see an ordinary desktop Chrome with a real profile and, where you name one, a residential address. The browser never runs headless and has no remote-debugging port.
 
-The container holds the whole browser and serves MCP over HTTP behind a bearer token. Strut's `McpBrowser` connects Strut's `browser/*` steps to it. This package holds four workflows built from those steps and the Concepts that explain them.
+The container holds the whole browser and serves MCP over HTTP behind a bearer token. Strut's `McpBrowser` connects Strut's `browser/*` steps to it. This package holds five workflows built from those steps and the Concepts that explain them.
 
 ## Setting it up
 
@@ -68,12 +68,14 @@ Selectors are CSS, `text=…` or `role=…[name=…]`. `browser/evaluate` and `b
 | `read-page` | declared | `url`, `selector?`, `wait_for?` | `url`, `title`, `status`, `text`, `screenshot` |
 | `search-site` | declared | `url`, `search_box`, `query`, `results?`, `expect_text?` | `url`, `text`, `screenshot` |
 | `explore` | agent | `goal`, `url` | `answer`, `evidence`, `pages`, `blocked`, `error`, `cost` |
+| `walkthrough` | agent | `url`, `flow`, `max_frames?` | `frames` (`caption`, `path`, `url`, `page`), `summary`, `pages`, `blocked`, `error`, `cost` |
 
 - `check` opens a probe page, waits for its text, reads its tree, photographs it, reads the address the web sees and closes. Run it after starting or updating the container.
 - `read-page` and `search-site` are declared routes: no model, the author names the elements.
 - `explore` hands the fifteen steps to an `agent` as tools and nothing else (`toolFilter: ["none"]`, `mcp: false`). It reads with `browser_snapshot`, acts on refs and photographs its evidence.
+- `walkthrough` gives an `agent` the same tools to go through a site or a flow described in plain words (`flow`). It takes a screenshot at the start and after each step worth showing, waits for each new page to load, retakes a frame that came out blank, and writes a caption for each from what the frame shows. It returns the frames in the order taken, at most `max_frames` (default 8), each with its caption, its `shots/NNN.png` path and served `url`, and the page it shows. See the Concept *Unblockable browser walkthrough*.
 
-None of them signs in, buys, posts or changes a setting, and none solves a CAPTCHA: a declared wait times out and says so; the agent stops and reports the page in `blocked` (see *CAPTCHA help*).
+None of them signs in, buys, posts or changes a setting, and none solves a CAPTCHA: a declared wait times out and says so; the agents stop and report the page in `blocked` (see *CAPTCHA help*).
 
 ## Without Docker
 
@@ -85,6 +87,6 @@ A host that builds Strut with its own step registry (`createStrut({ registry })`
 
 ## Requirements
 
-A Strut with `McpBrowser` (`b235947` or newer) and Docker where the browser runs. Nothing else is needed on the Strut server: Chromium, Xvfb and Browser MCP live in the container. The workflows use Strut's `browser/*` steps, `agent` (for `explore`), `if` and `pack`. A host with its own step list must include them. On a Strut without a browser every browser step fails, naming the missing service.
+A Strut with `McpBrowser` (`b235947` or newer) and Docker where the browser runs. Nothing else is needed on the Strut server: Chromium, Xvfb and Browser MCP live in the container. The workflows use Strut's `browser/*` steps, `agent` (for `explore` and `walkthrough`), `if` and `pack`. A host with its own step list must include them. On a Strut without a browser every browser step fails, naming the missing service.
 
 `node --import <strut>/node_modules/tsx/dist/esm/index.mjs ../check-package.mjs <strut> .` (from this folder) reads, installs, dry-run builds and runs the package against a Strut checkout, with a stand-in browser.

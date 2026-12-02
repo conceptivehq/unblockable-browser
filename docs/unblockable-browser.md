@@ -180,7 +180,7 @@ Agents stop at a CAPTCHA or human check and say so; they never solve or get arou
 
 ## The Strut package
 
-`packages/unblockable-browser/` is the Strut package `conceptive/unblockable-browser` 0.3.0, for Strut's browser. Its setup is the container and two settings, `BROWSER_MCP_URL` and `BROWSER_MCP_TOKEN`; it names no programs the Strut server must have. Its four workflows are made of Strut's `browser/*` steps (on a host with its own step list, its `research` plugin registers them, beside the restricted `agent`), so the same toolset works in any workflow:
+`packages/unblockable-browser/` is the Strut package `conceptive/unblockable-browser` 0.4.0, for Strut's browser. Its setup is the container and two settings, `BROWSER_MCP_URL` and `BROWSER_MCP_TOKEN`; it names no programs the Strut server must have. Its five workflows are made of Strut's `browser/*` steps (on a host with its own step list, its `research` plugin registers them, beside the restricted `agent`), so the same toolset works in any workflow:
 
 | Workflow | Kind | What it does |
 | --- | --- | --- |
@@ -188,6 +188,7 @@ Agents stop at a CAPTCHA or human check and say so; they never solve or get arou
 | `read-page` | declared | Opens a page, optionally waits for text, reads the page or one region (selector) and photographs it. |
 | `search-site` | declared | Fills a search box by selector, presses Enter, waits, reads and photographs the results. |
 | `explore` | agent | An `agent` whose only tools are the fifteen `browser/*` steps (`toolFilter: ["none"]`, `mcp: false`) answers a goal with screenshots as evidence, and reports any CAPTCHA page in `blocked`. |
+| `walkthrough` | agent | The same restricted `agent` goes through a site or flow described in plain words and returns its screenshots in order, each with a caption written from what the frame shows. |
 
 None signs in, buys, posts, changes a setting or solves a CAPTCHA. The Concept *Unblockable browser steps* lists what each step does on the browser.
 
