@@ -15,4 +15,4 @@ To use it, run the container and give Strut two settings: `BROWSER_MCP_URL` (for
 
 The chain: a `browser/*` step → Strut (`McpBrowser`) → HTTP with the token → the container's front → the broker → Browser MCP's server ⇄ the extension in Chromium on Xvfb.
 
-The browser never uses `--headless`, `--remote-debugging-port` or `--remote-debugging-pipe`, and never puts a credential on a command line. Publish the front on loopback or a private network, never on a public address. Every workflow in this package drives it with the [[Unblockable browser steps]].
+The browser never uses `--headless`, `--remote-debugging-port` or `--remote-debugging-pipe`, and never puts a credential on a command line. Publish the front on loopback or a private network, never on a public address. Every workflow in this package drives it with the [[Unblockable browser steps]]; the [[Unblockable browser walkthrough]] goes through a site or a flow and returns captioned screenshots in order.

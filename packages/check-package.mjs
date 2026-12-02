@@ -65,6 +65,10 @@ const RUNS = {
     { input: { url: "https://example.com/", search_box: "#q", query: "plans", results: "#results", expect_text: "Plans" } },
   ],
   explore: [{ input: { goal: "What does the cheapest plan cost?", url: "https://example.com/pricing" } }],
+  walkthrough: [
+    { input: { url: "https://example.com/pricing", flow: "the pricing page, then each plan's details" } },
+    { input: { url: "https://example.com/", flow: "the home page, then the pricing page", max_frames: 2 } },
+  ],
   // A package of Hermes checks (hermes/ask, hermes/send) uses the agents cases.
   agents: [
     { input: { agents: ["agent-a", "agent-b-blocked"], notify: "ops-channel" } },
@@ -116,7 +120,10 @@ const agentStandIn = defineStep({
     if (cfg.mcp !== false) problems.push("mcp must be false");
     calls.push({ step: "agent", agentTools: cfg.agentTools, toolFilter: cfg.toolFilter, problems });
     if (problems.length) throw new Error(`agent: refused by the host: ${problems.join("; ")}`);
-    return { object: { answer: "Plans start at $10.", evidence: [{ path: "shots/001.png", url: "/artifacts/r/shots/001.png" }], pages: [cfg.prompt.match(/https?:\/\/\S+/)?.[0] ?? ""], blocked: "" }, cost: 0.01 };
+    const shot = { path: "shots/001.png", url: "/artifacts/r/shots/001.png" };
+    const page = cfg.prompt.match(/https?:\/\/\S+/)?.[0] ?? "";
+    // One canned answer for every agent workflow here: explore reads answer and evidence, walkthrough frames and summary.
+    return { object: { answer: "Plans start at $10.", evidence: [shot], frames: [{ caption: "The pricing page.", ...shot, page }], summary: "Opened the pricing page.", pages: [page], blocked: "" }, cost: 0.01 };
   },
 });
 

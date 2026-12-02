@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The package `conceptive/unblockable-browser` 0.4.0 adds a fifth workflow, `walkthrough`: an agent with only the `browser/*` steps goes through a site or a flow described in plain words, takes a screenshot at the start and after each step worth showing, and returns the frames in order, each with a caption written from what it shows (`url`, `flow`, `max_frames?` in; `frames`, `summary`, `pages`, `blocked`, `error`, `cost` out). A new Concept, *Unblockable browser walkthrough*, describes it. The container is unchanged (`0.3.0`).
+- `packages/check-package.mjs` runs `walkthrough` with a stand-in agent.
+
 ## 0.3.0 (November 27, 2026)
 
 - The container is the setup. The package README and Concepts now describe running the container and giving Strut `BROWSER_MCP_URL` and `BROWSER_MCP_TOKEN`, which Strut's own `McpBrowser` (Strut `b235947` or newer) uses. The systemd install through the kit stays available and is described as the way without Docker.
