@@ -5,7 +5,9 @@
 # setting, and stops at a CAPTCHA.
 #
 # Input:  { url, flow, max_frames? }
-# Output: { frames: [{ caption, path, url, page }], summary, pages, blocked, error, cost }
+# Output: { recording, artifacts, frames: [{ caption, path, url, page }], summary, pages, blocked, error, cost }
+# `recording` is walkthroughs/NNN/walkthrough.json, the same recording Strut's browser/walkthrough makes, and
+# `artifacts` hands it over as a walkthrough a person scrubs through.
 input:
   url:
     type: string
@@ -34,8 +36,9 @@ steps:
       schema:
         type: object
         additionalProperties: false
-        required: [frames, summary, pages, blocked]
+        required: [title, frames, summary, pages, blocked]
         properties:
+          title: { type: string, description: "a short title for the recording, what it shows, such as 'The Code package's workflows'" }
           frames:
             type: array
             description: the frames kept, in the order taken, each with its caption
@@ -76,10 +79,76 @@ steps:
         Start at: {{ input.url }}
         Keep at most {{ input.max_frames }} frames.
 
+  # The recording: the frames the agent kept, copied in order into walkthroughs/NNN/ beside a
+  # walkthrough.json manifest — the same directory Strut's own browser/walkthrough writes, so every
+  # viewer plays it as a recording. In the job's directory on a job's run, else the run's artifacts.
+  - id: dir
+    type: job/dir
+    depends: [agent]
+
+  - id: record
+    type: exec
+    depends: [dir]
+    config:
+      cmd: node
+      cwd: '{{ dir.path }}'
+      parseJson: true
+      stdin:
+        title: '{{ agent.object?.title ?? '''' }}'
+        url: '{{ input.url }}'
+        frames: '{{ agent.object?.frames ?? null }}'
+        blocked: '{{ agent.object?.blocked ?? '''' }}'
+        error: '{{ agent.error ?? '''' }}'
+      args:
+        - '-e'
+        - |
+          const fs = require("fs");
+          let raw = ""; process.stdin.on("data", (d) => (raw += d)).on("end", () => {
+            const inp = JSON.parse(raw || "{}");
+            const frames = Array.isArray(inp.frames) ? inp.frames : [];
+            const failed = [];
+            if (inp.blocked) failed.push("stopped at a CAPTCHA or human check: " + inp.blocked);
+            if (inp.error) failed.push(String(inp.error));
+            const kept = [];
+            for (const f of frames) {
+              const rel = String((f && f.path) || "").replace(/^\/+/, "");
+              if (!rel || rel.split("/").includes("..") || !fs.existsSync(rel)) { failed.push("frame not found: " + (rel || "(no path)")); continue; }
+              kept.push({ f, rel, t: fs.statSync(rel).mtimeMs });
+            }
+            if (!kept.length) { console.log(JSON.stringify({ path: "", frames: 0, failed, artifacts: [] })); return; }
+            const root = "walkthroughs";
+            fs.mkdirSync(root, { recursive: true });
+            const taken = fs.readdirSync(root).map((n) => parseInt(n, 10)).filter(Number.isFinite);
+            const dir = root + "/" + String((taken.length ? Math.max(...taken) : 0) + 1).padStart(3, "0");
+            fs.mkdirSync(dir, { recursive: true });
+            const t0 = kept[0].t;
+            const manifest = {
+              ...(inp.title ? { title: String(inp.title) } : {}),
+              url: String(inp.url || ""),
+              browser: "Unblockable browser",
+              status: failed.length ? "stopped" : "done",
+              frames: kept.map(({ f, rel, t }, i) => {
+                const file = String(i + 1).padStart(2, "0") + ".png";
+                fs.copyFileSync(rel, dir + "/" + file);
+                return { file, caption: String(f.caption || ""), pageUrl: String(f.page || ""), ms: Math.max(0, Math.round(t - t0)) };
+              }),
+              failed,
+            };
+            if (failed.length) manifest.frames[manifest.frames.length - 1].failed = failed.join("; ");
+            const mpath = dir + "/walkthrough.json";
+            fs.writeFileSync(mpath + ".tmp", JSON.stringify(manifest, null, 2));
+            fs.renameSync(mpath + ".tmp", mpath);
+            const title = manifest.title || "Walkthrough";
+            console.log(JSON.stringify({ path: mpath, frames: manifest.frames.length, status: manifest.status, failed,
+              artifacts: [{ id: mpath, kind: "walkthrough", title, path: mpath, summary: kept.length + " frames of " + (inp.url || "") }] }));
+          });
+
   - id: result
     type: pack
-    depends: [agent]
+    depends: [record]
     config:
+      recording: '{{ record.json.path }}'
+      artifacts: '{{ record.json.artifacts }}'
       frames: '{{ agent.object?.frames ?? null }}'
       summary: '{{ agent.object?.summary ?? '''' }}'
       pages: '{{ agent.object?.pages ?? null }}'
