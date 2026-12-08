@@ -11,7 +11,7 @@ Everything the browser needs is in one container image:
 - **Browser MCP's server** listens only on the container's loopback, started by the kit's broker.
 - **The HTTP front** serves MCP's Streamable HTTP at `POST /mcp` on port 8930 behind a bearer token of 32 or more characters, and answers `/healthz` for the container's health check. It never logs the token or a call's arguments.
 
-To use it, run the container and give Strut two settings: `BROWSER_MCP_URL` (for example `http://127.0.0.1:8930/mcp`) and `BROWSER_MCP_TOKEN`. Strut then picks `McpBrowser` (Strut `b235947` or newer), which keeps one MCP session and opens a new one if the container drops it. Each run gets a window of its own, closed when the run ends.
+The package declares the container, so a host that runs images (a Stadeum box) offers it when the package is installed, and Strut makes it the browser once it answers. Elsewhere, run the container and give Strut two settings: `BROWSER_MCP_URL` (for example `http://127.0.0.1:8930/mcp`) and `BROWSER_MCP_TOKEN`. Strut then picks `McpBrowser` (Strut `b235947` or newer), which keeps one MCP session and opens a new one if the container drops it. Each run gets a window of its own, closed when the run ends.
 
 The chain: a `browser/*` step → Strut (`McpBrowser`) → HTTP with the token → the container's front → the broker → Browser MCP's server ⇄ the extension in Chromium on Xvfb.
 

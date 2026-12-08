@@ -1,4 +1,16 @@
 package: conceptive/unblockable-browser
-version: 0.4.0
+version: 0.5.0
 description: Strut's unblockable browser, a visible Chromium in one container that Strut drives through Browser MCP over HTTP (BROWSER_MCP_URL and BROWSER_MCP_TOKEN), plus five workflows built from Strut's browser steps (check the browser, read a page, search a site, explore with an agent, a captioned walkthrough).
 license: Apache-2.0
+requires:
+  # The container the workflows drive. Strut never starts it: a host that runs
+  # images (Stadeum's Packages page) offers it to an admin when the package is
+  # installed, and Strut makes it the browser once it answers.
+  images:
+    - name: unblockable-browser
+      image: ghcr.io/conceptivehq/unblockable-browser:0.3.0@sha256:42f4fbd8ac730028acd68c8670cf8947aceb341072cbd4d77b92dde13c1e0953
+      chromium: true
+      keep: /opt/unblockable-browser/profiles
+      cpus: 2
+      settings: [BROWSER_MCP_TOKEN]
+      mcp: { port: 8930, path: /mcp, token: BROWSER_MCP_TOKEN, as: browser }
