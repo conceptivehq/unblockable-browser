@@ -6,6 +6,10 @@ The container holds the whole browser and serves MCP over HTTP behind a bearer t
 
 ## Setting it up
 
+**Where the host runs images** (a Stadeum box, with a Strut that knows `requires.images`): install the package, then add its image where the host asks for it (Stadeum: Packages, *Needs an image*, Add). The package declares the image, its port, its Chromium profile and its token, and the host makes the token and gives Strut the same value. Strut makes the container its browser once it answers, within a minute, and keeps its own browser for everything until then. Run `check`.
+
+**Anywhere else**, run the container yourself:
+
 1. **Run the container** on the Strut server or a machine it can reach, with a token file of 32 or more random characters that uid 10001 can read. The image is published for amd64 and arm64 as `ghcr.io/conceptivehq/unblockable-browser:0.3.0`. The run needs the seccomp profile from the unblockable-browser repository (`kits/unblockable-browser/docker/chromium-seccomp.json`):
 
    ```sh
@@ -87,6 +91,6 @@ A host that builds Strut with its own step registry (`createStrut({ registry })`
 
 ## Requirements
 
-A Strut with `McpBrowser` (`b235947` or newer) and Docker where the browser runs. Nothing else is needed on the Strut server: Chromium, Xvfb and Browser MCP live in the container. The workflows use Strut's `browser/*` steps, `agent` (for `explore` and `walkthrough`), `if` and `pack`. A host with its own step list must include them. On a Strut without a browser every browser step fails, naming the missing service.
+A Strut that knows `requires.images` (stakwork/strut#1153 or newer; an older Strut refuses the package, so use 0.4.0 there) and Docker where the browser runs. Nothing else is needed on the Strut server: Chromium, Xvfb and Browser MCP live in the container. The workflows use Strut's `browser/*` steps, `agent` (for `explore` and `walkthrough`), `if` and `pack`. A host with its own step list must include them. On a Strut without a browser every browser step fails, naming the missing service.
 
 `node --import <strut>/node_modules/tsx/dist/esm/index.mjs ../check-package.mjs <strut> .` (from this folder) reads, installs, dry-run builds and runs the package against a Strut checkout, with a stand-in browser.
